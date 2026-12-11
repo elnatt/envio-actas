@@ -107,6 +107,7 @@ def generar_pdf_route():
                     accesorios=accesorios,
                     nombre=usuario,
                 )
+                logger.info("Acta %s enviada a %s", acta, correo)
             except Exception:
                 # El acta igual se descarga aunque falle el envio de correo.
                 logger.exception("No se pudo enviar el acta por correo")
