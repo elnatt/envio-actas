@@ -69,6 +69,19 @@ npx vercel
 npx vercel --prod
 ```
 
+## Despliegue actual
+
+- Repositorio: https://github.com/elnatt/envio-actas
+- Aplicación: https://envioactas.vercel.app
+
+Para actualizar producción desde la terminal:
+
+```bash
+npx vercel --prod
+```
+
+También puedes conectar el repositorio en Vercel para que cada push a `main` se despliegue automáticamente.
+
 ## Notas importantes
 
 - Las fotos se comprimen en el navegador porque Vercel limita cada solicitud a ~4.5 MB.
