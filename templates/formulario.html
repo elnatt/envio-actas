@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Formulario Acta</title>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<script>
+function agregarFila() {
+    const div = document.createElement("div");
+    div.className = "equipo border rounded p-3 mb-3";
+
+    div.innerHTML = `
+      <div class="row g-2">
+        <div class="col-md-3">
+          <label class="form-label">Tipo</label>
+          <select class="form-select" name="tipo[]" required>
+            <option value="">Seleccione</option>
+            <option>LAPTOP</option>
+            <option>MINI</option>
+            <option>DESKTOP</option>
+            <option>ALL IN ONE</option>
+            <option>MONITOR</option>
+            <option>CADENA</option>
+            <option>PROYECTOR</option>
+            <option>NO APLICA</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Marca</label>
+          <select class="form-select" name="marca[]" required>
+            <option value="">Seleccione</option>
+            <option>HP</option>
+            <option>LENOVO</option>
+            <option>NEC</option>
+            <option>EPSON</option>
+            <option>NO APLICA</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Modelo</label>
+          <input class="form-control" list="modelos" name="modelo[]" required>
+        <datalist id="modelos">
+            <option value="PRO MINI 400 G9">
+            <option value="PRO MINI 400 G8">
+            <option value="PRO MINI 400 G6">
+            <option value="P22 G4">
+            <option value="P22V G5">
+            <option value="P204V">
+            <option value="ELITEBOOK 640 G9">
+            <option value="ELITEBOOK 640 G10">
+            <option value="ELITEBOOK 640 G11">
+            <option value="NO APLICA">
+        </datalist>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Código</label>
+          <input type="text" class="form-control" name="codigo[]" required>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Serie</label>
+          <input type="text" class="form-control" name="serie[]">
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Procesador</label>
+          <select class="form-select" name="procesador[]">
+            <option value="">Seleccione</option>
+            <option>CORE i5</option>
+            <option>CORE i7</option>
+            <option>NO APLICA</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Memoria</label>
+          <select class="form-select" name="memoria[]">
+            <option value="">Seleccione</option>
+            <option>8 GB RAM</option>
+            <option>16 GB RAM</option>
+            <option>32 GB RAM</option>
+            <option>NO APLICA</option>
+          </select>
+        </div>
+
+        <div class="col-md-3">
+          <label class="form-label">Disco</label>
+          <select class="form-select" name="disco[]">
+            <option value="">Seleccione</option>
+            <option>500 GB</option>
+            <option>1 TB</option>
+            <option>NO APLICA</option>
+          </select>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("equipos").appendChild(div);
+}
+</script>
+
+
+</head>
+
+<body class="bg-light">
+
+<div class="container my-4">
+  <div class="card shadow">
+    <div class="card-body">
+
+      <h3 class="mb-4 text-center">Acta</h3>
+
+      <form id="actaForm" method="POST" action="/pdf" enctype="multipart/form-data">
+
+<h5 class="mb-3">Tipo de Acta</h5>
+
+<div class="mb-4">
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="radio" name="acta" value="ENTREGA" required>
+    <label class="form-check-label">Acta de Entrega</label>
+  </div>
+
+  <div class="form-check form-check-inline">
+    <input class="form-check-input" type="radio" name="acta" value="DEVOLUCION">
+    <label class="form-check-label">Acta de Devolución</label>
+  </div>
+</div>
+
+<h2>Datos del Usuario</h2>
+
+
+<label>Usuario:</label><br>
+<input type="text" name="usuario" required><br><br>
+
+<label>Cargo:</label><br>
+<input type="text" name="cargo"><br><br>
+
+<label>Gerencia:</label><br>
+<input type="text" name="gerencia"><br><br>
+
+<label>Sede:</label><br>
+<input type="text" name="sede"><br><br>
+
+<label>Anexo / RPE:</label><br>
+<input type="text" name="anexo"><br><br>
+
+<label>Correo:</label><br>
+<input type="email" name="correo" required><br><br>
+
+<label>Ticket:</label><br>
+<input type="text" name="ticket"><br><br>
+
+<h3>Equipos</h3>
+
+
+<div id="equipos">
+
+<div class="equipo border rounded p-3 mb-3">
+  <div class="row g-2">
+
+    <div class="col-md-3">
+      <label class="form-label">Tipo</label>
+      <select class="form-select" name="tipo[]" required>
+        <option value="">Seleccione</option>
+        <option>LAPTOP</option>
+        <option>MINI</option>
+        <option>DESKTOP</option>
+        <option>ALL IN ONE</option>
+        <option>MONITOR</option>
+        <option>CADENA</option>
+        <option>PROYECTOR</option>
+        <option>NO APLICA</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Marca</label>
+      <select class="form-select" name="marca[]" required>
+        <option value="">Seleccione</option>
+        <option>HP</option>
+        <option>LENOVO</option>
+        <option>NEC</option>
+        <option>EPSON</option>
+        <option>NO APLICA</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Modelo</label>
+      <input class="form-control" list="modelos" name="modelo[]" required>
+        <datalist id="modelos">
+            <option value="PRO MINI 400 G9">
+            <option value="PRO MINI 400 G8">
+            <option value="PRO MINI 400 G6">
+            <option value="P22 G4">
+            <option value="P22V G5">
+            <option value="P204V">
+            <option value="ELITEBOOK 640 G9">
+            <option value="ELITEBOOK 640 G10">
+            <option value="ELITEBOOK 640 G11">
+            <option value="NO APLICA">
+        </datalist>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Código</label>
+      <input type="text" class="form-control" name="codigo[]" required>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Serie</label>
+      <input type="text" class="form-control" name="serie[]">
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Procesador</label>
+      <select class="form-select" name="procesador[]">
+        <option value="">Seleccione</option>
+        <option>CORE i5</option>
+        <option>CORE i7</option>
+        <option>NO APLICA</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Memoria</label>
+      <select class="form-select" name="memoria[]">
+        <option value="">Seleccione</option>
+        <option>8 GB RAM</option>
+        <option>16 GB RAM</option>
+        <option>32 GB RAM</option>
+        <option>NO APLICA</option>
+      </select>
+    </div>
+
+    <div class="col-md-3">
+      <label class="form-label">Disco</label>
+      <select class="form-select" name="disco[]">
+        <option value="">Seleccione</option>
+        <option>500 GB</option>
+        <option>1 TB</option>
+        <option>NO APLICA</option>
+      </select>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+
+
+<button type="button" class="btn btn-outline-primary mb-4" onclick="agregarFila()">
+➕ Agregar otro equipo
+</button>
+
+
+<h3>Accesorios</h3>
+<label><input type="checkbox" name="accesorios" value="cargador"> Cargador / Cables</label><br>
+<label><input type="checkbox" name="accesorios" value="seguridad"> Cable de seguridad</label><br>
+<label><input type="checkbox" name="accesorios" value="bateria"> Batería</label><br>
+<label><input type="checkbox" name="accesorios" value="maletin"> Maletín</label><br>
+<label><input type="checkbox" name="accesorios" value="red"> Cable de red</label><br>
+<label><input type="checkbox" name="accesorios" value="perifericos"> Teclado y Mouse</label><br><br>
+
+<h3>Firma del Usuario</h3>
+
+<p>Firme dentro del recuadro:</p>
+
+<canvas id="signature" width="400" height="200"
+        style="border:1px solid black; touch-action: none;"></canvas><br>
+
+<button type="button" onclick="clearCanvas()">Borrar firma</button>
+
+<input type="hidden" name="firma" id="firma">
+<br><br>
+
+
+
+<h3>Fotos del equipo</h3>
+
+<label>Subir fotos del equipo:</label><br>
+<input type="file" name="foto_equipo" accept="image/*" multiple>
+<p class="text-muted mt-2 mb-0">
+  Las fotos se comprimen automáticamente antes de enviarse.
+</p>
+<br><br>
+
+
+
+
+<div class="btn-container">
+    <button type="submit" id="btnGenerar">GENERAR ACTA</button>
+</div>
+
+<p id="estadoEnvio" class="text-center mt-3 mb-0"></p>
+
+
+</form>
+
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+const form = document.getElementById("actaForm");
+const canvas = document.getElementById("signature");
+const ctx = canvas.getContext("2d");
+const btnGenerar = document.getElementById("btnGenerar");
+const estadoEnvio = document.getElementById("estadoEnvio");
+
+let drawing = false;
+
+function getPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    const punto = e.touches ? e.touches[0] : e;
+    return {
+        x: (punto.clientX - rect.left) * (canvas.width / rect.width),
+        y: (punto.clientY - rect.top) * (canvas.height / rect.height)
+    };
+}
+
+function startDraw(e) {
+    drawing = true;
+    const pos = getPos(e);
+    ctx.beginPath();
+    ctx.moveTo(pos.x, pos.y);
+}
+
+function draw(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const pos = getPos(e);
+    ctx.lineWidth = 2;
+    ctx.lineCap = "round";
+    ctx.strokeStyle = "black";
+    ctx.lineTo(pos.x, pos.y);
+    ctx.stroke();
+}
+
+function stopDraw() {
+    drawing = false;
+}
+
+canvas.addEventListener("mousedown", startDraw);
+canvas.addEventListener("mousemove", draw);
+canvas.addEventListener("mouseup", stopDraw);
+canvas.addEventListener("mouseout", stopDraw);
+
+canvas.addEventListener("touchstart", startDraw);
+canvas.addEventListener("touchmove", draw);
+canvas.addEventListener("touchend", stopDraw);
+
+function clearCanvas() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+async function comprimirImagen(file) {
+    if (!file.type.startsWith("image/")) return file;
+
+    try {
+        const bitmap = await createImageBitmap(file);
+        const maxLado = 1600;
+        const escala = Math.min(
+            1, maxLado / Math.max(bitmap.width, bitmap.height)
+        );
+
+        const lienzo = document.createElement("canvas");
+        lienzo.width = Math.round(bitmap.width * escala);
+        lienzo.height = Math.round(bitmap.height * escala);
+
+        const contexto = lienzo.getContext("2d");
+        contexto.fillStyle = "#ffffff";
+        contexto.fillRect(0, 0, lienzo.width, lienzo.height);
+        contexto.drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
+
+        const blob = await new Promise((resolve) => {
+            lienzo.toBlob(resolve, "image/jpeg", 0.82);
+        });
+
+        if (!blob) return file;
+
+        const nombre = file.name.replace(/\.[^.]+$/, "") + ".jpg";
+        return new File([blob], nombre, {
+            type: "image/jpeg",
+            lastModified: Date.now()
+        });
+    } catch (error) {
+        return file;
+    }
+}
+
+form.addEventListener("submit", async function (event) {
+    if (form.dataset.enviando === "1") {
+        event.preventDefault();
+        return;
+    }
+
+    event.preventDefault();
+    document.getElementById("firma").value = canvas.toDataURL("image/png");
+
+    btnGenerar.disabled = true;
+    btnGenerar.textContent = "PREPARANDO ENVÍO...";
+    estadoEnvio.textContent = "Comprimiendo fotos...";
+
+    try {
+        const inputFotos = form.querySelector('input[name="foto_equipo"]');
+        if (inputFotos && inputFotos.files.length > 0) {
+            const transferencia = new DataTransfer();
+            for (const foto of inputFotos.files) {
+                transferencia.items.add(await comprimirImagen(foto));
+            }
+            inputFotos.files = transferencia.files;
+        }
+    } catch (error) {
+        // Si el navegador no permite comprimir, se envían las fotos originales.
+    }
+
+    form.dataset.enviando = "1";
+    btnGenerar.textContent = "GENERANDO ACTA...";
+    estadoEnvio.textContent =
+        "Esto puede tardar unos segundos. No cierres esta página.";
+
+    form.submit();
+
+    setTimeout(() => {
+        form.dataset.enviando = "";
+        btnGenerar.disabled = false;
+        btnGenerar.textContent = "GENERAR ACTA";
+        estadoEnvio.textContent = "";
+        form.reset();
+        clearCanvas();
+    }, 8000);
+});
+</script>
+
+<style>
+.btn-container {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+#btnGenerar {
+    padding: 12px 30px;
+    font-size: 16px;
+    background-color: #0056b3;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#btnGenerar:hover {
+    background-color: #003f8a;
+}
+
+#btnGenerar:disabled {
+    background-color: #6c8eb8;
+    cursor: wait;
+}
+</style>
+
+
+</body>
+</html>

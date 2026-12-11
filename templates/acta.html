@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+
+<style>
+body {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+}
+
+table {
+    width: 100%;
+}
+
+.header-table td {
+    vertical-align: middle;
+}
+
+.header-right {
+    text-align: right;
+    font-weight: bold;
+}
+
+.title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.section-title {
+    text-align: center;
+    font-weight: bold;
+    margin: 15px 0 5px 0;
+}
+
+.data-table th,
+.data-table td,
+.hardware-table th,
+.hardware-table td {
+    border: 1px solid #000;
+    padding: 6px;
+}
+
+.data-table th {
+    background-color: #f0f0f0;
+    text-align: left;
+}
+
+.hardware-table td {
+    border: 1px solid #000;
+    padding: 5px;
+    text-align: center;
+}
+
+.hardware-table th {
+    background-color: #d9d9d9;
+}
+
+@page {
+    size: A4;
+    margin: 14mm 16mm;
+}
+
+.page-break {
+    page-break-before: always;
+}
+
+
+/* =====================================================================
+   PÁGINA 2  (todas las reglas están limitadas a .page2, por lo que
+   NO afectan a la página 1)
+
+   Si en el futuro agregas más texto y la firma vuelve a pasar a otra
+   hoja, ajusta solo estas 2 variables:
+       font-size  -> tamaño de letra de toda la página 2
+       line-height -> interlineado
+   ===================================================================== */
+/* Hoja 2: se mantiene compacta para que quepa en una sola pagina. */
+.page2 {
+    font-size: 10px;
+    line-height: 1.28;
+}
+
+.page2 p {
+    margin: 0 0 5px 0;
+    text-align: justify;
+}
+
+.page2 h4 {
+    font-size: 11px;
+    margin: 8px 0 3px 0;
+}
+
+.page2 h5 {
+    font-size: 10px;
+    margin: 6px 0 2px 0;
+}
+
+/* Ítems numerados (1.1., 2., etc.) con sangría francesa */
+.page2 .item {
+    margin: 0 0 1.5px 0;
+    padding-left: 26px;
+    text-indent: -26px;
+    text-align: left;
+}
+
+.page2 .num {
+    display: inline-block;
+    width: 26px;
+    text-indent: 0;
+}
+
+/* Líneas que continúan un ítem (sub-pasos, anexo, correo) */
+.page2 .sub {
+    margin: 0 0 1.5px 0;
+    padding-left: 40px;
+    text-indent: 0;
+    text-align: left;
+}
+
+/* Fecha + firmas: siempre juntas al final del acta */
+.page2 .cierre {
+    margin-top: 6px;
+}
+
+.page2 .firmas {
+    margin-top: 6px;
+    text-align: center;
+}
+
+.page2 .firmas td {
+    width: 50%;
+    padding: 0;
+    vertical-align: bottom;
+}
+
+/* Espacio fijo para la firma: cabe la imagen o la firma a mano */
+.page2 .firma-img {
+    height: 17mm;
+}
+
+.page2 .firmas hr {
+    width: 80%;
+    margin: 3px auto;
+}
+
+.page2 .firmas tr {
+    page-break-inside: avoid;
+}</style>
+</head>
+
+<body>
+
+<!-- ENCABEZADO -->
+<table class="header-table">
+<tr>
+    <td style="width: 33%;">
+        {% if logo %}
+        <img src="data:image/png;base64,{{ logo }}" width="140">
+        {% endif %}
+    </td>
+
+    <td style="width: 34%;"></td>
+
+    <td style="width: 33%;" class="header-right">
+        JEFATURA DE<br>
+        SOPORTE TÉCNICO
+    </td>
+</tr>
+</table>
+<!-- TITULO PRINCIPAL -->
+<div class="title">
+  ACTA DE {{ acta }}
+</div>
+
+
+<p>
+Por medio del presente documento se hace la {{ acta }} del equipo solicitado,
+que consta de las siguientes características técnicas:
+</p>
+
+<!-- DATOS DE USUARIO -->
+<div class="section-title">DATOS DE USUARIO</div>
+
+<table class="data-table">
+<tr><th>Usuario</th><td>{{ usuario }}</td></tr>
+<tr><th>Cargo</th><td>{{ cargo }}</td></tr>
+<tr><th>Gerencia</th><td>{{ gerencia }}</td></tr>
+<tr><th>Sede</th><td>{{ sede }}</td></tr>
+<tr><th>Anexo / RPE</th><td>{{ anexo }}</td></tr>
+<tr><th>Correo</th><td>{{ correo }}</td></tr>
+</table>
+
+<!-- DATOS EQUIPO -->
+<div class="section-title">DATOS DEL EQUIPO ASIGNADO</div>
+
+<table class="data-table">
+<tr>
+    <th>Fecha de Entrega</th>
+    <td>{{ fecha }}</td>
+    <th>Ticket</th>
+    <td>{{ ticket }}</td>
+</tr>
+</table>
+
+<!-- HARDWARE -->
+<div class="section-title">DETALLE DE EQUIPOS</div>
+
+<table class="hardware-table">
+<tr>
+    <th>Tipo</th>
+    <th>Marca</th>
+    <th>Modelo</th>
+    <th>Código</th>
+    <th>Serie</th>
+    <th>Procesador</th>
+    <th>Memoria</th>
+    <th>Disco</th>
+</tr>
+
+{% for item in hardware %}
+<tr>
+    <td>{{ item.tipo }}</td>
+    <td>{{ item.marca }}</td>
+    <td>{{ item.modelo }}</td>
+    <td>{{ item.codigo }}</td>
+    <td>{{ item.serie }}</td>
+    <td>{{ item.procesador }}</td>
+    <td>{{ item.memoria }}</td>
+    <td>{{ item.disco }}</td>
+</tr>
+{% endfor %}
+</table>
+
+<!-- SOFTWARE -->
+<div class="section-title">SOFTWARE Y APLICACIONES INSTALADAS</div>
+
+<table class="data-table">
+<tr><th>Descripción</th></tr>
+{% for s in software %}
+<tr><td>{{ s }}</td></tr>
+{% endfor %}
+</table>
+
+<!-- ACCESORIOS -->
+<div class="section-title">ACCESORIOS / SOFTWARE</div>
+
+<table class="data-table">
+<tr>
+<td>{{ "[X]" if accesorios.cargador else "[ ]" }} Cargador / Cables</td>
+<td>{{ "[X]" if accesorios.seguridad else "[ ]" }} Cable de seguridad</td>
+<td>{{ "[X]" if accesorios.bateria else "[ ]" }} Batería</td>
+</tr>
+<tr>
+<td>{{ "[X]" if accesorios.maletin else "[ ]" }} Maletín</td>
+<td>{{ "[X]" if accesorios.red else "[ ]" }} Cable de red</td>
+<td>{{ "[X]" if accesorios.perifericos else "[ ]" }} Teclado y Mouse</td>
+</tr>
+</table>
+
+<!-- CONTENIDO ADICIONAL PAGINA 2-->
+<!-- (el salto de página ahora lo hace el propio contenedor de la página 2) -->
+<div class="page2 page-break">
+
+<p>
+El equipo se hace la {{ acta }} en perfecto estado y sin ningún daño físico.
+</p>
+
+<p>
+Si el equipo sufre robo, pérdida, daño parcial o total, se debe generar un
+reporte de incidencia a través de la Mesa de Ayuda UTP para ser evaluado
+el evento por la Jefatura de Soporte.
+</p>
+
+<h4>1. Recomendaciones de Uso</h4>
+
+<p>
+Al usuario que se le está asignando este equipo, tiene la responsabilidad
+de mantenerlo en buenas condiciones físicas; a continuación, se detallan
+algunas recomendaciones para la correcta utilización del equipo:
+</p>
+
+<p class="item"><span class="num">1.1.</span>No ingerir alimentos y/o bebidas sobre el equipo de cómputo, puede ocasionar daños críticos al mismo.</p>
+<p class="item"><span class="num">1.2.</span>Mantener limpio el equipo y con una buena ventilación (no colocar mochilas u otros elementos junto al CPU).</p>
+<p class="item"><span class="num">1.3.</span>En caso de que exista inactividad del equipo dentro de la jornada de trabajo, se recomienda bloquear el equipo y apagar el monitor.</p>
+<p class="item"><span class="num">1.4.</span>Apagar el equipo correctamente cuando finalice su horario de trabajo, con el siguiente procedimiento:</p>
+<p class="sub">• Ir a INICIO y luego la opción APAGAR.</p>
+<p class="sub">• No apague el equipo presionando el botón de encendido del equipo.</p>
+<p class="item"><span class="num">1.5.</span>Si presenta algún problema con su equipo por favor comunicarse con la Mesa de Ayuda que con gusto lo atenderán.</p>
+<p class="sub">Anexo: 1444</p>
+<p class="sub">Correo: mesadeayuda@utp.edu.pe</p>
+
+<h4>2. Políticas y Normas de Uso</h4>
+
+<p>
+Los usuarios deberán tener en cuenta que los siguientes actos infringen las
+políticas de uso informático y confidencialidad de accesos a recursos,
+contraseñas, etc. De UTP, por lo tanto, no está permitido:
+</p>
+
+<h5>Acerca del Software</h5>
+<p class="item"><span class="num">1.</span>Instalar o desinstalar cualquier tipo de software y/o aplicativo (licenciado o free) en los equipos de cómputo pertenecientes a UTP sin la autorización y monitoreo por parte del área de Soporte Técnico.</p>
+<p class="item"><span class="num">2.</span>Borrar y modificar archivos de uso compartido de las unidades comunes en la red de UTP.</p>
+<p class="item"><span class="num">3.</span>Realizar alteraciones y modificaciones en la configuración del equipo de cómputo asignado.</p>
+
+<h5>Acerca del Hardware</h5>
+<p class="item"><span class="num">1.</span>Realizar cambios físicos de los equipos de cómputo, solo lo puede realizar el área de Soporte Técnico.</p>
+<p class="item"><span class="num">2.</span>Utilizar los equipos de cómputo para cometer delitos informáticos o que perjudiquen a los sistemas informáticos de UTP, incluyendo la red interna.</p>
+<p class="item"><span class="num">3.</span>Utilizar los equipos de cómputo con fines personales no autorizados o recreativos (juegos, chat o conversación electrónica en tiempo real, etc.).</p>
+<p class="item"><span class="num">4.</span>La cadena de seguridad entregada tiene que ser devuelto con la clave "0000", caso contrario se le cobrara la penalidad por la misma.</p>
+
+<h5>Acerca del Acceso a los Recursos, Id Usuario y Contraseñas</h5>
+<p class="item"><span class="num">1.</span>Hacer uso del Password de otros usuarios para acceder a las diferentes plataformas tecnológicas de UTP.</p>
+<p class="item"><span class="num">2.</span>Realizar accesos no autorizados a archivos de las computadoras de UTP.</p>
+<p class="item"><span class="num">3.</span>Falsificar la identidad de mensajes emitidos por correo electrónico, sea con direcciones ficticias o con una identidad que no sea la propia.</p>
+
+<h5>Acerca del Acceso a Internet</h5>
+<p class="item"><span class="num">1.</span>Utilizar indebidamente los recursos de Internet con fines personales no laborales.</p>
+<p class="item"><span class="num">2.</span>Afectar el ancho de banda descargando archivos grandes, de música, imágenes, videos, etc., como también visualizar vídeos en línea.</p>
+
+<p style="margin-top: 8px;">
+Con la firma de este documento, el usuario certifica que el equipo se
+entrega en buenas condiciones y se encuentra conforme con el servicio
+brindado.
+</p>
+
+<p>
+Asimismo, con la firma de la presente acta, autoriza de manera expresa a
+la UTP SAC a que en caso de incumplimiento de la “Política de Seguridad
+de Recursos Tecnológicos”, pueda realizar el descuento respectivo por
+planilla en su remuneración mensual, referente a la reparación y/o
+costo de reposición del equipo respectivo, inclusive en caso que culminara
+el vínculo laboral sin haber cancelado la totalidad del costo de reparación o
+costo del equipo, autoriza a que el descuento se realice en su liquidación de
+beneficios sociales y/o cualquier monto pendiente de pago a favor del colaborador.
+</p>
+
+<!-- FECHA + FIRMAS (siempre juntas, en la página 2) -->
+<div class="cierre">
+
+<p>
+<strong>Fecha:</strong> {{ fecha }}
+</p>
+
+<!-- FOOTER SOLO AQUÍ -->
+<table class="firmas">
+<tr>
+    <!-- COLUMNA IZQUIERDA -->
+    <td class="firma-img">
+        {% if firma_roger %}
+        <img src="data:image/png;base64,{{ firma_roger }}" width="75" style="width:75px; height:auto;">
+        {% endif %}
+    </td>
+
+    <!-- COLUMNA DERECHA -->
+    <td class="firma-img">
+        {% if firma_cliente %}
+        <img src="data:image/png;base64,{{ firma_cliente }}" width="100" style="width:100px; height:auto;">
+        {% endif %}
+    </td>
+</tr>
+<tr>
+    <td>
+        <hr>
+        <strong>Benanny Roger Cjuno Merma</strong><br>
+        Auxiliar de TI
+    </td>
+
+    <td>
+        <hr>
+        <strong>{{ usuario }}</strong><br>
+        {{ cargo }}
+    </td>
+</tr>
+</table>
+
+</div>
+
+</div>
+
+</body>
+</html>

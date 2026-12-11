@@ -1,0 +1,8 @@
+.venv
+venv
+__pycache__
+.tmp_fonts
+*.pdf
+test_acta*.png
+.env
+.git
