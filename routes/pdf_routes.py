@@ -2,6 +2,7 @@ import logging
 import os
 import shutil
 import tempfile
+import time
 from datetime import datetime
 from io import BytesIO
 
@@ -27,6 +28,8 @@ def formulario():
 
 @pdf_bp.route("/pdf", methods=["POST"])
 def generar_pdf_route():
+    inicio = time.perf_counter()
+
     acta = (request.form.get("acta") or "ENTREGA").upper()
     usuario = request.form.get("usuario", "")
     cargo = request.form.get("cargo", "")
@@ -44,9 +47,13 @@ def generar_pdf_route():
         "memoria", "disco",
     ]
     listas = {c: request.form.getlist(f"{c}[]") for c in campos}
+    total_equipos = len(listas["codigo"])
     hardware = [
-        {c: listas[c][i] for c in campos}
-        for i in range(len(listas["codigo"]))
+        {
+            c: listas[c][i] if i < len(listas[c]) else ""
+            for c in campos
+        }
+        for i in range(total_equipos)
     ]
 
     software = [
@@ -62,14 +69,28 @@ def generar_pdf_route():
         ]
     }
 
+    logger.info(
+        "Solicitud de acta %s recibida (usuario=%s, correo=%s)",
+        acta,
+        usuario or "(sin nombre)",
+        correo or "(sin correo)",
+    )
+
     # En Vercel el sistema de archivos es de solo lectura, excepto /tmp.
     # Usamos un directorio temporal unico por solicitud.
     tmp_dir = tempfile.mkdtemp(prefix="acta_")
+    email_status = "skipped"
+    email_error = ""
 
     try:
         firma_base64 = request.form.get("firma")
         firma_path = os.path.join(tmp_dir, "firma_cliente.png")
-        guardar_firma_base64(firma_base64, firma_path)
+
+        try:
+            guardar_firma_base64(firma_base64, firma_path)
+        except Exception:
+            # Una firma invalida no debe impedir generar el acta.
+            logger.exception("No se pudo procesar la firma del cliente")
 
         data = {
             "acta": acta,
@@ -92,11 +113,24 @@ def generar_pdf_route():
         }
 
         pdf_bytes = generar_pdf("acta.html", data)
+        logger.info(
+            "PDF %s generado en %.2fs",
+            acta,
+            time.perf_counter() - inicio,
+        )
+
         rutas_fotos = procesar_fotos(
             request.files.getlist("foto_equipo"), tmp_dir
         )
+        logger.info(
+            "Fotos procesadas: %d (total %.2fs)",
+            len(rutas_fotos),
+            time.perf_counter() - inicio,
+        )
 
         if correo:
+            inicio_correo = time.perf_counter()
+
             try:
                 enviar_pdf_por_correo(
                     destinatario=correo,
@@ -107,16 +141,47 @@ def generar_pdf_route():
                     accesorios=accesorios,
                     nombre=usuario,
                 )
-                logger.info("Acta %s enviada a %s", acta, correo)
-            except Exception:
+                email_status = "sent"
+                logger.info(
+                    "Acta %s enviada a %s en %.2fs (total %.2fs)",
+                    acta,
+                    correo,
+                    time.perf_counter() - inicio_correo,
+                    time.perf_counter() - inicio,
+                )
+            except Exception as exc:
                 # El acta igual se descarga aunque falle el envio de correo.
-                logger.exception("No se pudo enviar el acta por correo")
+                email_status = "failed"
+                email_error = type(exc).__name__
+                logger.exception(
+                    "No se pudo enviar el acta %s a %s (total %.2fs)",
+                    acta,
+                    correo,
+                    time.perf_counter() - inicio,
+                )
+        else:
+            logger.info(
+                "Acta %s generada sin envio de correo (sin destinatario)",
+                acta,
+            )
     finally:
         shutil.rmtree(tmp_dir, ignore_errors=True)
 
-    return send_file(
+    respuesta = send_file(
         BytesIO(pdf_bytes),
         mimetype="application/pdf",
         as_attachment=True,
         download_name=f"ACTA_{acta}.pdf",
     )
+    respuesta.headers["X-Email-Status"] = email_status
+    if email_error:
+        respuesta.headers["X-Email-Error"] = email_error
+    respuesta.headers["Cache-Control"] = "no-store"
+
+    logger.info(
+        "Solicitud /pdf completada en %.2fs (correo=%s)",
+        time.perf_counter() - inicio,
+        email_status,
+    )
+
+    return respuesta

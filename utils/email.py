@@ -187,7 +187,12 @@ def enviar_pdf_por_correo(
     # =========================
     destinatarios = [destinatario] + copia_correo
 
-    with smtplib.SMTP("smtp.gmail.com", 587, timeout=30) as servidor:
+    try:
+        timeout = int(os.environ.get("SMTP_TIMEOUT", "20"))
+    except ValueError:
+        timeout = 20
+
+    with smtplib.SMTP("smtp.gmail.com", 587, timeout=timeout) as servidor:
         servidor.starttls()
         servidor.login(usuario_correo, contrasena_correo)
         servidor.sendmail(usuario_correo, destinatarios, msg.as_string())

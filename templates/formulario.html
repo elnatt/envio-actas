@@ -300,7 +300,7 @@ function agregarFila() {
     <button type="submit" id="btnGenerar">GENERAR ACTA</button>
 </div>
 
-<p id="estadoEnvio" class="text-center mt-3 mb-0"></p>
+<p id="estadoEnvio" class="text-center mt-3 mb-0" role="status" aria-live="polite"></p>
 
 
 </form>
@@ -318,8 +318,10 @@ const canvas = document.getElementById("signature");
 const ctx = canvas.getContext("2d");
 const btnGenerar = document.getElementById("btnGenerar");
 const estadoEnvio = document.getElementById("estadoEnvio");
+const inputFotos = form.querySelector('input[name="foto_equipo"]');
 
 let drawing = false;
+let enviando = false;
 
 function getPos(e) {
     const rect = canvas.getBoundingClientRect();
@@ -365,12 +367,47 @@ function clearCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 }
 
+function mostrarEstado(mensaje, tipo) {
+    estadoEnvio.textContent = mensaje;
+    estadoEnvio.classList.remove(
+        "text-danger", "text-success", "text-warning", "text-muted"
+    );
+
+    if (tipo === "error") {
+        estadoEnvio.classList.add("text-danger");
+    } else if (tipo === "success") {
+        estadoEnvio.classList.add("text-success");
+    } else if (tipo === "warning") {
+        estadoEnvio.classList.add("text-warning");
+    } else {
+        estadoEnvio.classList.add("text-muted");
+    }
+}
+
+function conTiempoLimite(promesa, ms, mensaje) {
+    let temporizador;
+    const limite = new Promise((_, rechazar) => {
+        temporizador = setTimeout(
+            () => rechazar(new Error(mensaje || "Tiempo de espera agotado")),
+            ms
+        );
+    });
+
+    return Promise.race([promesa, limite]).finally(() => {
+        clearTimeout(temporizador);
+    });
+}
+
 async function comprimirImagen(file) {
     if (!file.type.startsWith("image/")) return file;
 
     try {
-        const bitmap = await createImageBitmap(file);
-        const maxLado = 1600;
+        const bitmap = await conTiempoLimite(
+            createImageBitmap(file),
+            15000,
+            "La imagen tardó demasiado en procesarse"
+        );
+        const maxLado = 1280;
         const escala = Math.min(
             1, maxLado / Math.max(bitmap.width, bitmap.height)
         );
@@ -384,9 +421,13 @@ async function comprimirImagen(file) {
         contexto.fillRect(0, 0, lienzo.width, lienzo.height);
         contexto.drawImage(bitmap, 0, 0, lienzo.width, lienzo.height);
 
-        const blob = await new Promise((resolve) => {
-            lienzo.toBlob(resolve, "image/jpeg", 0.82);
-        });
+        const blob = await conTiempoLimite(
+            new Promise((resolve) => {
+                lienzo.toBlob(resolve, "image/jpeg", 0.78);
+            }),
+            15000,
+            "La imagen tardó demasiado en comprimirse"
+        );
 
         if (!blob) return file;
 
@@ -396,51 +437,216 @@ async function comprimirImagen(file) {
             lastModified: Date.now()
         });
     } catch (error) {
+        // Si una foto no se puede comprimir, se envía la original.
         return file;
     }
 }
 
-form.addEventListener("submit", async function (event) {
-    if (form.dataset.enviando === "1") {
-        event.preventDefault();
-        return;
+inputFotos?.addEventListener("change", () => {
+    inputFotos.dataset.comprimido = "";
+});
+
+async function comprimirFotos() {
+    if (!inputFotos || inputFotos.files.length === 0) return;
+
+    if (inputFotos.dataset.comprimido !== "1") {
+        const transferencia = new DataTransfer();
+        const total = inputFotos.files.length;
+        let numero = 0;
+
+        for (const foto of inputFotos.files) {
+            numero += 1;
+            mostrarEstado(
+                `Comprimiendo foto ${numero} de ${total}... Esto puede tardar unos segundos.`,
+                "info"
+            );
+            transferencia.items.add(await comprimirImagen(foto));
+        }
+
+        inputFotos.files = transferencia.files;
+        inputFotos.dataset.comprimido = "1";
     }
 
-    event.preventDefault();
-    document.getElementById("firma").value = canvas.toDataURL("image/png");
+    const pesoTotal = Array.from(inputFotos.files).reduce(
+        (suma, foto) => suma + foto.size,
+        0
+    );
 
+    if (pesoTotal > 3.2 * 1024 * 1024) {
+        throw new Error(
+            "Las fotos pesan demasiado incluso después de comprimirlas. " +
+            "Reduce la cantidad o usa fotos más pequeñas."
+        );
+    }
+}
+
+function nombrePdf(respuesta) {
+    const disposicion = respuesta.headers.get("content-disposition") || "";
+    const coincidencia = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(
+        disposicion
+    );
+
+    if (coincidencia) {
+        try {
+            return decodeURIComponent(coincidencia[1]);
+        } catch (error) {
+            // Si el nombre no viene codificado, se usa el nombre por defecto.
+        }
+    }
+
+    const acta = new FormData(form).get("acta") || "ENTREGA";
+    return `ACTA_${acta}.pdf`;
+}
+
+function descargarBlob(blob, nombre) {
+    const url = URL.createObjectURL(blob);
+    const enlace = document.createElement("a");
+    enlace.href = url;
+    enlace.download = nombre;
+    document.body.appendChild(enlace);
+    enlace.click();
+    enlace.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+}
+
+async function enviarFormulario() {
+    if (enviando) return;
+
+    enviando = true;
     btnGenerar.disabled = true;
-    btnGenerar.textContent = "PREPARANDO ENVÍO...";
-    estadoEnvio.textContent = "Comprimiendo fotos...";
+    btnGenerar.textContent = "GENERANDO ACTA...";
+    mostrarEstado("Preparando el acta...", "info");
+
+    const inicio = performance.now();
 
     try {
-        const inputFotos = form.querySelector('input[name="foto_equipo"]');
-        if (inputFotos && inputFotos.files.length > 0) {
-            const transferencia = new DataTransfer();
-            for (const foto of inputFotos.files) {
-                transferencia.items.add(await comprimirImagen(foto));
+        await comprimirFotos();
+
+        document.getElementById("firma").value =
+            canvas.toDataURL("image/png");
+
+        mostrarEstado(
+            "Generando PDF y enviando correo. Esto puede tardar hasta 60 " +
+            "segundos. No cierres ni recargues la página.",
+            "info"
+        );
+
+        const controlador = new AbortController();
+        const temporizador = setTimeout(
+            () => controlador.abort(),
+            90000
+        );
+
+        let respuesta;
+
+        try {
+            respuesta = await fetch(form.action, {
+                method: "POST",
+                body: new FormData(form),
+                headers: {
+                    "Accept": "application/pdf"
+                },
+                signal: controlador.signal,
+                cache: "no-store"
+            });
+        } finally {
+            clearTimeout(temporizador);
+        }
+
+        if (!respuesta.ok) {
+            if (respuesta.status === 413) {
+                throw new Error(
+                    "Las fotos son demasiado grandes para el servidor. " +
+                    "Reduce la cantidad o el tamaño."
+                );
             }
-            inputFotos.files = transferencia.files;
+
+            if (respuesta.status === 504) {
+                throw new Error(
+                    "El servidor tardó demasiado en responder. " +
+                    "Tus datos siguen aquí; intenta de nuevo."
+                );
+            }
+
+            let detalle = "";
+
+            try {
+                detalle = (await respuesta.text())
+                    .replace(/<[^>]*>/g, " ")
+                    .replace(/\s+/g, " ")
+                    .trim()
+                    .slice(0, 200);
+            } catch (error) {
+                // Si no se puede leer la respuesta, se muestra solo el código.
+            }
+
+            throw new Error(
+                `El servidor respondió con error ${respuesta.status}` +
+                (detalle ? `: ${detalle}` : "")
+            );
+        }
+
+        const estadoCorreo = respuesta.headers.get("X-Email-Status");
+        const blob = await respuesta.blob();
+
+        if (!blob.size) {
+            throw new Error("El servidor devolvió un archivo vacío.");
+        }
+
+        descargarBlob(blob, nombrePdf(respuesta));
+
+        const segundos = ((performance.now() - inicio) / 1000).toFixed(1);
+
+        if (estadoCorreo === "sent") {
+            mostrarEstado(
+                `Acta generada y correo enviado correctamente (${segundos} s).`,
+                "success"
+            );
+        } else if (estadoCorreo === "failed") {
+            mostrarEstado(
+                "El acta se generó y descargó, pero el correo no se pudo " +
+                "enviar. Tus datos siguen aquí: pulsa GENERAR ACTA para " +
+                "reintentar el envío.",
+                "warning"
+            );
+        } else if (estadoCorreo === "skipped") {
+            mostrarEstado(
+                "Acta generada y descargada. No se envió correo porque no " +
+                "se indicó destinatario.",
+                "warning"
+            );
+        } else {
+            mostrarEstado(
+                "Acta generada y descargada. No se pudo confirmar si el " +
+                "correo se envió; revisa tu bandeja.",
+                "warning"
+            );
         }
     } catch (error) {
-        // Si el navegador no permite comprimir, se envían las fotos originales.
-    }
-
-    form.dataset.enviando = "1";
-    btnGenerar.textContent = "GENERANDO ACTA...";
-    estadoEnvio.textContent =
-        "Esto puede tardar unos segundos. No cierres esta página.";
-
-    form.submit();
-
-    setTimeout(() => {
-        form.dataset.enviando = "";
+        if (error.name === "AbortError") {
+            mostrarEstado(
+                "La operación tardó más de 90 segundos y se canceló. " +
+                "Tus datos siguen aquí; pulsa GENERAR ACTA para reintentar.",
+                "error"
+            );
+        } else {
+            mostrarEstado(
+                `No se pudo generar el acta: ${error.message}. ` +
+                "Tus datos siguen aquí; corrige el problema y vuelve a intentar.",
+                "error"
+            );
+        }
+    } finally {
+        enviando = false;
         btnGenerar.disabled = false;
         btnGenerar.textContent = "GENERAR ACTA";
-        estadoEnvio.textContent = "";
-        form.reset();
-        clearCanvas();
-    }, 8000);
+    }
+}
+
+form.addEventListener("submit", function (event) {
+    event.preventDefault();
+    enviarFormulario();
 });
 </script>
 

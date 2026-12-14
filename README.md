@@ -39,6 +39,7 @@ Copia `.env.example` como `.env` y completa las credenciales:
 EMAIL_USER=tu_correo@gmail.com
 EMAIL_PASSWORD=abcd efgh ijkl mnop
 EMAIL_CC=equipo_soporte_aqp@utp.edu.pe
+SMTP_TIMEOUT=20
 ```
 
 > `EMAIL_PASSWORD` debe ser una **contraseña de aplicación** de Gmail, no la contraseña normal de la cuenta. Se genera en la configuración de seguridad de la cuenta de Google (verificación en dos pasos).
@@ -84,9 +85,11 @@ También puedes conectar el repositorio en Vercel para que cada push a `main` se
 
 ## Notas importantes
 
-- Las fotos se comprimen en el navegador porque Vercel limita cada solicitud a ~4.5 MB.
+- Las fotos se comprimen en el navegador porque Vercel limita cada solicitud a ~4.5 MB. El formulario rechaza el envío si las fotos superan 3.2 MB después de comprimirlas.
 - Los archivos temporales (firma y fotos) se guardan en `/tmp`, ya que en Vercel el resto del sistema de archivos es de solo lectura.
-- Si falla el envío de correo, el acta igual se descarga. El error queda registrado en los logs de Vercel.
+- El formulario espera la respuesta hasta 90 segundos y conserva todos los datos si hay un error, para reintentar sin volver a escribir.
+- Si falla el envío de correo, el acta igual se descarga y el formulario avisa. El detalle queda registrado en los logs de Vercel.
+- `SMTP_TIMEOUT` controla cuántos segundos espera el servidor a Gmail antes de devolver el acta con el correo marcado como fallido.
 - Nunca subas tu archivo `.env` al repositorio.
 
 ## Estructura
